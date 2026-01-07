@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Goodnight Imane - An interactive poetic experience about connection and farewell">
+    <meta name="theme-color" content="#0a0a1a">
+    <title>Goodnight Imane - Interactive Experience</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%23ffc864'>🌙</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --color-bg: #0a0a1a;
+            --color-text: #dcc8e6;
+            --color-lamp: #ffc864;
+            --duration: 500ms;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            overflow: hidden;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--duration) ease-in-out;
+            pointer-events: none;
+        }
+        
+        .scene.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .lamp {
+            position: absolute;
+            width: 120px;
+            height: 80px;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 0 40px var(--color-lamp)) drop-shadow(0 0 80px rgba(255, 200, 100, 0.3));
+            animation: lampFlicker 3s ease-in-out infinite;
+        }
+        
+        @keyframes lampFlicker {
+            0%, 100% { filter: drop-shadow(0 0 40px var(--color-lamp)) drop-shadow(0 0 80px rgba(255, 200, 100, 0.3)); }
+            50% { filter: drop-shadow(0 0 35px var(--color-lamp)) drop-shadow(0 0 70px rgba(255, 200, 100, 0.2)); }
+        }
+        
+        .silhouette {
+            position: absolute;
+            bottom: 10%;
+            font-size: 80px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .amine { left: 20%; animation: walkIn 1.5s ease-in-out forwards; }
+        .imane { right: 20%; animation: walkInRight 1.5s ease-in-out forwards; }
+        
+        @keyframes walkIn {
+            from { left: -50px; opacity: 0; }
+            to { left: 20%; opacity: 1; }
+        }
+        
+        @keyframes walkInRight {
+            from { right: -50px; opacity: 0; }
+            to { right: 20%; opacity: 1; }
+        }
+        
+        .dialogue {
+            position: absolute;
+            top: 45%;
+            max-width: 70%;
+            text-align: center;
+            animation: textFloat 2s ease-in-out infinite;
+        }
+        
+        .dialogue-text {
+            font-size: 1.2rem;
+            font-style: italic;
+            text-shadow: 0 0 20px rgba(255, 200, 100, 0.5);
+            animation: fadeIn 1.5s ease-in-out;
+        }
+        
+        @keyframes textFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--color-lamp);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 4s infinite ease-in;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+        
+        .youtube-embed {
+            margin: 30px 0;
+            width: 90%;
+            max-width: 600px;
+            aspect-ratio: 16 / 9;
+        }
+        
+        .youtube-embed iframe {
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--color-lamp);
+            border-radius: 8px;
+        }
+        
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+            align-items: center;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: var(--color-lamp);
+            color: var(--color-bg);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 200, 100, 0.3);
+        }
+        
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 200, 100, 0.6);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .progress {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--color-text);
+            font-size: 0.9rem;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 200, 100, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--color-lamp);
+            transition: width 0.3s ease;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px var(--color-lamp);
+            animation: fadeIn 2s ease-in-out;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: rgba(220, 200, 230, 0.7);
+            margin-bottom: 40px;
+            animation: fadeIn 2.5s ease-in-out;
+        }
+        
+        @media (max-width: 768px) {
+            .silhouette { font-size: 60px; }
+            .dialogue-text { font-size: 1rem; }
+            .title { font-size: 1.8rem; }
+            .controls { gap: 10px; bottom: 20px; }
+            button { padding: 10px 16px; font-size: 0.9rem; }
+            .progress-bar { width: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="particles" id="particlesContainer"></div>
+        
+        <!-- Scene 1: The Night Awakens -->
+        <div class="scene active" data-scene="0">
+            <div class="lamp">🏮</div>
+            <div class="title">Goodnight Imane</div>
+            <div class="subtitle">An interactive poetic experience</div>
+            <button id="beginBtn" style="margin-top: 40px; padding: 15px 40px; font-size: 1.1rem;">Begin</button>
+        </div>
+        
+        <!-- Scene 2: A boy arrives -->
+        <div class="scene" data-scene="1">
+            <div class="lamp">🏮</div>
+            <div class="silhouette amine">🧑</div>
+            <div class="dialogue">
+                <div class="dialogue-text">The night is long...</div>
+            </div>
+        </div>
+        
+        <!-- Scene 3: A girl appears -->
+        <div class="scene" data-scene="2">
+            <div class="lamp">🏮</div>
+            <div class="silhouette amine">🧑</div>
+            <div class="silhouette imane">👩</div>
+            <div class="dialogue">
+                <div class="dialogue-text">A stranger in the night</div>
+            </div>
+        </div>
+        
+        <!-- Scene 4: They greet -->
+        <div class="scene" data-scene="3">
+            <div class="lamp">🏮</div>
+            <div class="silhouette amine">🧑</div>
+            <div class="silhouette imane">👩</div>
+            <div class="dialogue">
+                <div class="dialogue-text">Hello... what's your name?</div>
+            </div>
+        </div>
+        
+        <!-- Scene 5: They part ways -->
+        <div class="scene" data-scene="4">
+            <div class="lamp">🏮</div>
+            <div class="silhouette amine">🧑</div>
+            <div class="dialogue">
+                <div class="dialogue-text">Goodnight, Imane...</div>
+            </div>
+        </div>
+        
+        <!-- Scene 6: First waiting night -->
+        <div class="scene" data-scene="5">
+            <div class="lamp">🏮</div>
+            <div class="silhouette amine">🧑</div>
+            <div class="dialogue">
+                <div class="dialogue-text">I wait for you again</div>
+            </div>
+        </div>
+        
+        <!-- Scene 7: Second waiting night -->
+        <div class="scene" data-scene="6">
+            <div class="lamp">🏮</div>
+            <div class="silhouette amine">🧑</div>
+            <div class="dialogue">
+                <div class="dialogue-text">Will you come back?</div>
+            </div>
+        </div>
+        
+        <!-- Scene 8: Third waiting night -->
+        <div class="scene" data-scene="7">
+            <div class="lamp">🏮</div>
+            <div class="silhouette amine">🧑</div>
+            <div class="dialogue">
+                <div class="dialogue-text">Still waiting...</div>
+            </div>
+        </div>
+        
+        <!-- Scene 9: Song 1 -->
+        <div class="scene" data-scene="8">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="dialogue-text">I share this song with the night</div>
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/xUNqsfFUwhY" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">Fourth of July - Lucy Ellis</div>
+            </div>
+        </div>
+        
+        <!-- Scene 10: Song 2 -->
+        <div class="scene" data-scene="9">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/d-diB65scQU" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">Hang Me, Oh Hang Me - Oscar Isaac</div>
+            </div>
+        </div>
+        
+        <!-- Scene 11: Song 3 -->
+        <div class="scene" data-scene="10">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/6bXO_MZvSH8" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">Salomi - Lizeta Kalimeri</div>
+            </div>
+        </div>
+        
+        <!-- Scene 12: Song 4 -->
+        <div class="scene" data-scene="11">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/48JZkLwSvNY" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">Smother - Daughter</div>
+            </div>
+        </div>
+        
+        <!-- Scene 13: Song 5 -->
+        <div class="scene" data-scene="12">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/PK3xW9ynTWQ" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">After the Last Sky - Anouar Brahem</div>
+            </div>
+        </div>
+        
+        <!-- Scene 14: Song 6 -->
+        <div class="scene" data-scene="13">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/AHKYyNpHLMg" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">I Want to Be Alone - Jackson C. Frank</div>
+            </div>
+        </div>
+        
+        <!-- Scene 15: Song 7 -->
+        <div class="scene" data-scene="14">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/rXN29fT6h2Q" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">A Song for V - Dr. Project Point Blank</div>
+            </div>
+        </div>
+        
+        <!-- Scene 16: Song 8 -->
+        <div class="scene" data-scene="15">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/3xZlUvlXmXg" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">Flowers Convey a Message to the Wind - Park Kang Soo</div>
+            </div>
+        </div>
+        
+        <!-- Scene 17: Song 9 -->
+        <div class="scene" data-scene="16">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/4Eo5pYuJVZE" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">It Takes a Lot to Know a Man - Sufjan Stevens</div>
+            </div>
+        </div>
+        
+        <!-- Scene 18: Song 10 -->
+        <div class="scene" data-scene="17">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/v8EwBJvngQs" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">Julia Dream - Pink Floyd</div>
+            </div>
+        </div>
+        
+        <!-- Scene 19: Song 11 -->
+        <div class="scene" data-scene="18">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="youtube-embed">
+                    <iframe src="https://www.youtube.com/embed/-l4PoX3UOFU" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div style="font-size: 0.9rem; color: rgba(220, 200, 230, 0.6);">End of an Era - Michelle Gurevich</div>
+            </div>
+        </div>
+        
+        <!-- Scene 20: The Ending -->
+        <div class="scene" data-scene="19">
+            <div class="lamp">🏮</div>
+            <div class="dialogue">
+                <div class="dialogue-text">⭐</div>
+                <div style="margin-top: 30px; font-size: 1.5rem;">Goodnight, Imane</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button id="prevBtn">← Previous</button>
+        <div class="progress">
+            <span id="sceneCount">1 / 20</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        <button id="nextBtn">Next →</button>
+    </div>
+    
+    <script>
+        class GameEngine {
+            constructor() {
+                this.currentScene = 0;
+                this.totalScenes = 20;
+                this.init();
+            }
+            
+            init() {
+                this.setupParticles();
+                this.attachEventListeners();
+                this.updateScene();
+            }
+            
+            setupParticles() {
+                const container = document.getElementById('particlesContainer');
+                for (let i = 0; i < 10; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 2 + 's';
+                    particle.style.animationDuration = (3 + Math.random() * 2) + 's';
+                    container.appendChild(particle);
+                }
+            }
+            
+            attachEventListeners() {
+                document.getElementById('nextBtn').addEventListener('click', () => this.nextScene());
+                document.getElementById('prevBtn').addEventListener('click', () => this.previousScene());
+                document.getElementById('beginBtn').addEventListener('click', () => this.nextScene());
+                document.addEventListener('keydown', (e) => this.handleKeydown(e));
+            }
+            
+            handleKeydown(e) {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    this.nextScene();
+                } else if (e.key === 'ArrowRight') {
+                    this.nextScene();
+                } else if (e.key === 'ArrowLeft') {
+                    this.previousScene();
+                } else if (e.key === 'Home') {
+                    this.currentScene = 0;
+                    this.updateScene();
+                } else if (e.key === 'End') {
+                    this.currentScene = this.totalScenes - 1;
+                    this.updateScene();
+                }
+            }
+            
+            nextScene() {
+                if (this.currentScene < this.totalScenes - 1) {
+                    this.currentScene++;
+                    this.updateScene();
+                }
+            }
+            
+            previousScene() {
+                if (this.currentScene > 0) {
+                    this.currentScene--;
+                    this.updateScene();
+                }
+            }
+            
+            updateScene() {
+                const scenes = document.querySelectorAll('.scene');
+                scenes.forEach(scene => scene.classList.remove('active'));
+                scenes[this.currentScene].classList.add('active');
+                
+                document.getElementById('sceneCount').textContent = `${this.currentScene + 1} / ${this.totalScenes}`;
+                const progress = ((this.currentScene + 1) / this.totalScenes) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+            }
+        }
+        
+        const game = new GameEngine();
+    </script>
+</body>
+</html>
